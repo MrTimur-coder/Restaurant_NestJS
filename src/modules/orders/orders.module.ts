@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Order } from './orders.entity.js';
 
 @Module({
-  imports: [],
+  imports: [TypeOrmModule.forFeature([Order])],
 })
 export class OrdersModule {}

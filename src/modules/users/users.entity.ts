@@ -1,11 +1,30 @@
-import { UserType } from "./enum/user-types.enum.js";
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { UserRole } from './enum/user-roles.enum.js';
 
+@Entity()
 export class User {
-    id: string;
-    name: string;
-    email: string;
-    password: string;
-    userType: UserType;
-    createdAt: Date;
-    active: boolean;
+  @PrimaryGeneratedColumn()
+  id: number;
+  @Column()
+  name: string;
+  @Column({ unique: true })
+  email: string;
+  @Column()
+  password: string;
+  @Column({
+    name: 'user_type',
+    type: 'enum',
+    enum: UserRole,
+    default: UserRole.CLIENT,
+  })
+  userType: UserRole;
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
+  @Column({ default: true })
+  active: boolean;
 }
