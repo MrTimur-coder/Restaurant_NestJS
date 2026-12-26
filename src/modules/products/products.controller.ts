@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import ProductsService from './products.service.js';
 import {
@@ -14,11 +15,15 @@ import {
   ProductResponseDto,
   ProductUpdateDto,
 } from './dto/index.js';
+import { AuthGuard } from '../../guards/auth.guard.js';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('products')
 class ProductsController {
   constructor(private readonly service: ProductsService) {}
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard)
   @Post()
   async createProductRequest(
     @Body()
@@ -44,6 +49,8 @@ class ProductsController {
     return await this.service.getProductById(id);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard)
   @Put('update/:id')
   async updateProductRequest(
     @Param('id', ParseIntPipe) id: number,
@@ -52,6 +59,8 @@ class ProductsController {
     return await this.service.updateProductById(id, updateProductDto);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard)
   @Delete('delete/:id')
   async removeProductRequest(
     @Param('id', ParseIntPipe) id: number,

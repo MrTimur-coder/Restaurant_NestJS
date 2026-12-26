@@ -1,24 +1,29 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 
 import { UserRole } from './enum/user-roles.enum.js';
 import { User } from './users.entity.js';
 import {
   CreateUserDto,
+  LoginDto,
   UpdateUserDto,
   UsersMapperDto,
   UsersResponseDto,
+  LoginResponseDto
 } from './dto/index.js';
 import UsersRepository from './users.repository.js';
 import {
   EntityCreateException,
   EntityNotFoundException,
 } from '../../exceptions/index.js';
+import { comparePassword, hashPassword } from '../../utils/hash.js';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 class UsersService {
   constructor(
     private readonly repo: UsersRepository,
     private readonly mapper: UsersMapperDto,
+    private readonly jwtService: JwtService,
   ) {}
 
   async createUser(createUserDto: CreateUserDto): Promise<UsersResponseDto> {
@@ -28,9 +33,30 @@ class UsersService {
     }
 
     const user: User = this.mapper.mapDtoToEntity(createUserDto);
+    user.password = await hashPassword(createUserDto.password);
 
     await this.repo.createUser(user);
     return this.mapper.mapEntityToDto(user);
+  }
+
+  async login(loginDto: LoginDto): Promise<LoginResponseDto> {
+    const user: User | null = await this.repo.findUserByEmail(loginDto.email);
+    if (!user) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const isPasswordValid = await comparePassword(
+      loginDto.password,
+      user.password,
+    );
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const payload = { id: user.id, email: user.email, userType: user.userType };
+    const accessToken = await this.jwtService.signAsync(payload);
+
+    return { accessToken, user: this.mapper.mapEntityToDto(user) };
   }
 
   async getAllActiveUsers(): Promise<UsersResponseDto[]> {

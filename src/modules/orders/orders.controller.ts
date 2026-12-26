@@ -8,11 +8,16 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import OrdersService from './orders.service.js';
 import { CreateOrderDto, OrderResponseDto } from './dto/index.js';
 import { DeliveryStatus, OrderStatus } from './enum/order-types.enum.js';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { AuthGuard } from '../../guards/auth.guard.js';
 
+@ApiBearerAuth()
+@UseGuards(AuthGuard)
 @Controller('orders')
 class OrdersController {
   constructor(private readonly service: OrdersService) {}

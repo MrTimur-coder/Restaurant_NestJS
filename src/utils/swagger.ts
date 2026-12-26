@@ -5,6 +5,7 @@ const swaggerConfig = new DocumentBuilder()
   .setTitle('Urban Crave Restaurant API')
   .setDescription('Backend API for making orders from online Restaurant')
   .setVersion('1.0')
+  .addBearerAuth()
   .build();
 
 export const setUpSwaggerModule = (app: INestApplication) => {
