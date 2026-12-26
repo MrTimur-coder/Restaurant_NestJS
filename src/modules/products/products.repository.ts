@@ -18,6 +18,14 @@ class ProductsRepository {
     return this.repo.find();
   }
 
+  async findAllByAvailableProduct(): Promise<Product[]> {
+    return this.repo.findBy({ is_available: true });
+  }
+
+  async findByAvailableProduct(id: number): Promise<Product | null> {
+    return this.repo.findOneBy({ id, is_available: true });
+  }
+
   async findById(id: number): Promise<Product | null> {
     return this.repo.findOneBy({ id });
   }

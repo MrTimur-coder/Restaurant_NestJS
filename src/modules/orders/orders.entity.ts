@@ -14,7 +14,11 @@ export class Order {
   @PrimaryGeneratedColumn()
   id: number;
   @ManyToOne((): typeof User => User)
-  customer: User;
+  admin: User;
+  @ManyToOne((): typeof User => User)
+  client: User;
+  @ManyToOne((): typeof User => User)
+  deliveryMan: User;
   @ManyToOne((): typeof Product => Product)
   product: Product;
   @Column({ default: 1 })

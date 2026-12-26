@@ -10,6 +10,6 @@ import UsersController from './users.controller.js';
   imports: [TypeOrmModule.forFeature([User])],
   controllers: [UsersController],
   providers: [UsersMapperDto, UsersRepository, UsersService],
-  exports: [UsersService, UsersMapperDto],
+  exports: [UsersMapperDto, UsersService],
 })
 export class UsersModule {}

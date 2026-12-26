@@ -2,6 +2,7 @@ import { Repository } from 'typeorm';
 import { Order } from './orders.entity.js';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { OrderStatus } from './enum/order-types.enum.js';
 
 @Injectable()
 class OrdersRepository {
@@ -15,11 +16,38 @@ class OrdersRepository {
   }
 
   async findAllOrders(): Promise<Order[]> {
-    return this.repo.find();
+    return this.repo.find({
+      relations: {
+        admin: true,
+        client: true,
+        deliveryMan: true,
+        product: true,
+      },
+    });
   }
 
   async findById(id: number): Promise<Order | null> {
-    return this.repo.findOneBy({ id });
+    return this.repo.findOne({
+      where: { id },
+      relations: {
+        admin: true,
+        client: true,
+        deliveryMan: true,
+        product: true,
+      },
+    });
+  }
+
+  async findOrderByClientId(clientId: number): Promise<Order[]> {
+    return this.repo.find({
+      where: { client: { id: clientId } },
+      relations: {
+        admin: true,
+        client: true,
+        deliveryMan: true,
+        product: true,
+      },
+    });
   }
 
   async removeOrderById(id: number): Promise<void> {

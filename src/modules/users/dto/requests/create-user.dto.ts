@@ -3,7 +3,7 @@ import { IsEmail, IsStrongPassword, Matches } from 'class-validator';
 export class CreateUserDto {
   @Matches(/^[A-Za-z\-` ]+$/, {
     message:
-      'Name can contain: (capital and small characters, space, dashes and apostrophes)',
+      'Name can contain: capital and small characters, space, dashes and apostrophes',
   })
   name: string;
   @IsEmail()

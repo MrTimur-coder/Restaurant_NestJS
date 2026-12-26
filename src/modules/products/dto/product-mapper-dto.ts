@@ -1,6 +1,8 @@
+import { Injectable } from '@nestjs/common';
 import { Product } from '../products.entity.js';
 import { ProductCreateDto, ProductResponseDto } from './index.js';
 
+@Injectable()
 class ProductMapperDto {
   mapDtoToEntity(productCreateDto: ProductCreateDto): Product {
     const entity: Product = new Product();

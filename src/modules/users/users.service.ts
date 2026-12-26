@@ -9,6 +9,10 @@ import {
   UsersResponseDto,
 } from './dto/index.js';
 import UsersRepository from './users.repository.js';
+import {
+  EntityCreateException,
+  EntityNotFoundException,
+} from '../../exceptions/index.js';
 
 @Injectable()
 class UsersService {
@@ -18,6 +22,11 @@ class UsersService {
   ) {}
 
   async createUser(createUserDto: CreateUserDto): Promise<UsersResponseDto> {
+    const isEmailExist = await this.repo.checkIsEmailExist(createUserDto.email);
+    if (isEmailExist) {
+      throw new EntityCreateException('User', 'email');
+    }
+
     const user: User = this.mapper.mapDtoToEntity(createUserDto);
 
     await this.repo.createUser(user);
@@ -26,13 +35,18 @@ class UsersService {
 
   async getAllActiveUsers(): Promise<UsersResponseDto[]> {
     const users: User[] = await this.repo.findAllActiveUsers();
+
+    if (!users || users.length === 0) {
+      throw new EntityNotFoundException('User');
+    }
+
     return this.mapper.mapEntityListToDto(users);
   }
 
-  private async getActiveEntityById(id: number): Promise<User> {
+  async getActiveEntityById(id: number): Promise<User> {
     const foundUser: User | null = await this.repo.findUserById(id);
     if (!foundUser || !foundUser.active) {
-      throw new Error();
+      throw new EntityNotFoundException('User', id);
     }
     return foundUser;
   }
@@ -45,19 +59,15 @@ class UsersService {
   async updateUser(id: number, userUpdateDto: UpdateUserDto): Promise<void> {
     const foundUser: User | null = await this.getActiveEntityById(id);
 
-    if (foundUser) {
-      Object.assign(foundUser, userUpdateDto);
-      await this.repo.createUser(foundUser);
-    }
+    foundUser.name = userUpdateDto.newName;
+    await this.repo.createUser(foundUser);
   }
 
   async deleteUserById(id: number): Promise<void> {
     const foundUser: User = await this.getActiveEntityById(id);
 
-    if (foundUser) {
-      foundUser.active = false;
-      await this.repo.createUser(foundUser);
-    }
+    foundUser.active = false;
+    await this.repo.createUser(foundUser);
   }
 
   async restoreUserById(id: number): Promise<void> {
@@ -66,6 +76,8 @@ class UsersService {
     if (foundUser && !foundUser.active) {
       foundUser.active = true;
       await this.repo.createUser(foundUser);
+    } else {
+      throw new EntityNotFoundException('User', id);
     }
   }
 

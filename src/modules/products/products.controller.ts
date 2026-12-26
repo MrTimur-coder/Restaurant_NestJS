@@ -32,6 +32,11 @@ class ProductsController {
     return await this.service.getAllProducts();
   }
 
+  @Get('available')
+  async getAllAvailableProductsRequest(): Promise<ProductResponseDto[]> {
+    return await this.service.getAllAvailableProducts();
+  }
+
   @Get(':id')
   async getProductByIdRequest(
     @Param('id', ParseIntPipe) id: number,
@@ -44,7 +49,7 @@ class ProductsController {
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProductDto: ProductUpdateDto,
   ): Promise<ProductResponseDto> {
-    return await this.updateProductRequest(id, updateProductDto);
+    return await this.service.updateProductById(id, updateProductDto);
   }
 
   @Delete('delete/:id')

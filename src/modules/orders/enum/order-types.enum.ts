@@ -1,4 +1,5 @@
 export enum OrderStatus {
+  READY = 'READY',
   IN_PROGRESS = 'IN PROGRESS',
   CANCELLED = 'CANCELLED',
 }

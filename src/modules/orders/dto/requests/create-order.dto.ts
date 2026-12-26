@@ -6,7 +6,11 @@ import {
 
 export class CreateOrderDto {
   @IsInt()
-  customerId: number;
+  adminId: number;
+  @IsInt()
+  clientId: number;
+  @IsInt()
+  deliveryManId: number;
   @IsInt()
   productId: number;
   @IsInt()

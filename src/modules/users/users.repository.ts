@@ -21,13 +21,17 @@ class UsersRepository {
   async findUserById(id: number): Promise<User | null> {
     return this.repo.findOneBy({ id });
   }
-  
+
   async findUserByEmail(email: string): Promise<User | null> {
     return this.repo.findOneBy({ email });
   }
 
   async deleteUserById(id: number): Promise<void> {
     await this.repo.delete({ id });
+  }
+
+  async checkIsEmailExist(email: string): Promise<boolean> {
+    return this.repo.existsBy({ email });
   }
 }
 
